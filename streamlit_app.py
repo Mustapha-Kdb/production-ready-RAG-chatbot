@@ -189,9 +189,12 @@ def fetch_runs(event_id: str) -> list[dict]:
         headers = {
             "Authorization": f"Bearer {signing_key}",
         }
+    print(f"DEBUG: Fetching from {url}")  # ← AJOUTE
+    print(f"DEBUG: Headers: {headers}")   # ← AJOUTE
     resp = requests.get(url, headers=headers)
     resp.raise_for_status()
     data = resp.json()
+    print(f"DEBUG: Response data: {data}")  # ← AJOUTE
     return data.get("data", [])
 
 
@@ -199,13 +202,15 @@ def wait_for_run_output(event_id: str, timeout_s: float = 120.0, poll_interval_s
     start = time.time()
     last_status = None
     while True:
-        print(f"DEBUG: Polling event {event_id}... (elapsed: {time.time() - start:.1f}s)")  # ← AJOUTE CETTE LIGNE
+        print(f"DEBUG: Polling event {event_id}... (elapsed: {time.time() - start:.1f}s)")
         runs = fetch_runs(event_id)
+        print(f"DEBUG: Runs returned: {runs}")  # ← AJOUTE
         if runs:
             run = runs[0]
             status = run.get("status")
+            print(f"DEBUG: Run object: {run}")  # ← AJOUTE (voir la structure complète)
             last_status = status or last_status
-            print(f"DEBUG: Last status = {last_status}")  # ← AJOUTE CETTE LIGNE
+            print(f"DEBUG: Last status = {last_status}")
             if status in ("Completed", "Succeeded", "Success", "Finished"):
                 return run.get("output") or {}
             if status in ("Failed", "Cancelled"):
