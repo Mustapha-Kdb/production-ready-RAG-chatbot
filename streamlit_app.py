@@ -199,11 +199,13 @@ def wait_for_run_output(event_id: str, timeout_s: float = 120.0, poll_interval_s
     start = time.time()
     last_status = None
     while True:
+        print(f"DEBUG: Polling event {event_id}... (elapsed: {time.time() - start:.1f}s)")  # ← AJOUTE CETTE LIGNE
         runs = fetch_runs(event_id)
         if runs:
             run = runs[0]
             status = run.get("status")
             last_status = status or last_status
+            print(f"DEBUG: Last status = {last_status}")  # ← AJOUTE CETTE LIGNE
             if status in ("Completed", "Succeeded", "Success", "Finished"):
                 return run.get("output") or {}
             if status in ("Failed", "Cancelled"):
